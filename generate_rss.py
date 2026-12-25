@@ -63,9 +63,15 @@ def ipv4_getaddrinfo(host, port, family=0, type=0,
 
 socket.getaddrinfo = ipv4_getaddrinfo
 
+req = Request(
+    SOURCE_URL,
+    headers={
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36"
+    }
+)
+
 with urlopen(req, timeout=30) as response:
-    raw = response.read()
-    charset = response.headers.get_content_charset() or "utf-8"
+    page = response.read().decode("utf-8")
     page = raw.decode(charset, errors="replace")
 
     articles = extract_array(page, "articleList:")
