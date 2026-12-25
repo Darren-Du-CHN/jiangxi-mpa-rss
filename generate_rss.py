@@ -4,6 +4,7 @@ import re
 import time
 import html
 import os
+import ssl
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
 from email.utils import format_datetime
@@ -39,6 +40,15 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 DOCS_DIR = SCRIPT_DIR / "docs"
 RSS_FILE = DOCS_DIR / "rss.xml"
 TEMP_FILE = DOCS_DIR / "rss.tmp.xml"
+
+# 兼容旧版 HTTPS 服务器，同时保留 SSL 证书验证
+SSL_CONTEXT = ssl.create_default_context()
+
+SSL_CONTEXT.options |= getattr(
+    ssl,
+    "OP_LEGACY_SERVER_CONNECT",
+    0x4
+)
 
 
 # ==================== 请求接口 ====================
@@ -90,7 +100,11 @@ def fetch_page(page):
 
     for attempt in range(3):
         try:
-            with urlopen(request, timeout=30) as response:
+            with urlopen(
+    request,
+    timeout=30,
+    context=SSL_CONTEXT
+) as response:
                 raw = response.read()
 
             data = json.loads(raw.decode("utf-8-sig"))
