@@ -1,3 +1,4 @@
+
 name: Update Jiangxi MPA RSS
 
 on:
@@ -11,24 +12,25 @@ permissions:
 jobs:
   update-feed:
     runs-on: ubuntu-latest
+
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-        - name: Test Jiangxi MPA connectivity
-          run: |
-            echo "===== DNS ====="
-            getent ahosts mpa.jiangxi.gov.cn || true
+      - name: Test Jiangxi MPA connectivity
+        run: |
+          echo "===== DNS ====="
+          getent ahosts mpa.jiangxi.gov.cn || true
 
-            echo "===== HTTPS IPv4 ====="
-            curl -4 -I -L --connect-timeout 10 --max-time 20 https://mpa.jiangxi.gov.cn/col/col35115/index.html || true
+          echo "===== HTTPS IPv4 ====="
+          curl -4 -I -L --connect-timeout 10 --max-time 20 https://mpa.jiangxi.gov.cn/col/col35115/index.html || true
 
-            echo "===== HTTP IPv4 ====="
-            curl -4 -I -L --connect-timeout 10 --max-time 20 http://mpa.jiangxi.gov.cn/col/col35115/index.html || true
+          echo "===== HTTP IPv4 ====="
+          curl -4 -I -L --connect-timeout 10 --max-time 20 http://mpa.jiangxi.gov.cn/col/col35115/index.html || true
 
-            echo "===== HTTPS IPv6 ====="
-            curl -6 -I -L --connect-timeout 10 --max-time 20 https://mpa.jiangxi.gov.cn/col/col35115/index.html || true
-      
+          echo "===== HTTPS IPv6 ====="
+          curl -6 -I -L --connect-timeout 10 --max-time 20 https://mpa.jiangxi.gov.cn/col/col35115/index.html || true
+
       - name: Generate RSS
         run: python3 generate_rss.py
         env:
