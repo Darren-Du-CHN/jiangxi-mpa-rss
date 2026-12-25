@@ -5,6 +5,7 @@ import re
 import html
 import os
 import sys
+import socket
 from datetime import datetime, timezone, timedelta
 from email.utils import format_datetime
 from urllib.request import Request, urlopen
@@ -51,9 +52,20 @@ def main():
         "User-Agent": "Mozilla/5.0 (compatible; JiangxiMPA-RSS/1.0)",
         "Accept": "text/html,application/xhtml+xml"
     })
-    with urlopen(req, timeout=30) as response:
-        raw = response.read()
-        charset = response.headers.get_content_charset() or "utf-8"
+# 强制使用 IPv4，避免 IPv6 网络不可达
+_original_getaddrinfo = socket.getaddrinfo
+
+def ipv4_getaddrinfo(host, port, family=0, type=0,
+                     proto=0, flags=0):
+    return _original_getaddrinfo(
+        host, port, socket.AF_INET, type, proto, flags
+    )
+
+socket.getaddrinfo = ipv4_getaddrinfo
+
+with urlopen(req, timeout=30) as response:
+    raw = response.read()
+    charset = response.headers.get_content_charset() or "utf-8"
     page = raw.decode(charset, errors="replace")
 
     articles = extract_array(page, "articleList:")
